@@ -1,0 +1,45 @@
+{% extends "catalog/base.html" %}
+{% block content %}
+
+    <h1>Name: {{  author.first_name }} {{ author.last_name }}</h1>
+
+    <p><strong>Date of Birth:</strong> {{ author.date_of_birth }}</p>
+    <p><strong>Date of Death:</strong> {{ author.date_of_death }}</p>
+
+    <div>
+        {% if author.author_image %}
+            <img alt="Author image" class="card-img-top embed-responsive-item"
+                 src="{{ author.author_image.url }}" style="max-width: 200px; height: auto;"/>
+        {% endif %}
+    </div>
+
+    <div style="margin-left:20px;margin-top:20px;margin-bottom:20px">
+        <h4>Books</h4>
+
+        {% if author.book_set.all %}
+            {% for book in author.book_set.all %}
+                <hr>
+                    <p><a href="{{ book.get_absolute_url }}">{{ book.title }}</a></p>
+            {% endfor %}
+        {% else %}
+            <hr>
+            <p class="text-danger">No Books Available</p>
+            {% if user.is_superuser %}
+                <a href="{% url 'author_delete' pk=author.pk %}"
+                   onclick="return confirm('Are you sure you want to delete?')"
+                   class="btn btn-danger">Delete</a>
+            {% endif %}
+        {% endif %}
+        <hr>
+    </div>
+
+    <div>
+    {% if user.is_superuser %}
+        <td><a href="{% url 'author_update' pk=author.pk %}"
+           class="btn btn-primary">Edit Author</a></td>
+        <td><a href="{% url 'author_get_books_api' pk=author.pk %}"
+           class="btn btn-primary">Get Books From GoogleBooks</a></td>
+    {% endif %}
+    </div>
+    <hr>
+{% endblock %}
